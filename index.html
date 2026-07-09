@@ -1,0 +1,3773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rueda Center | Cuban Salsa Resource Hub</title>
+<meta name="description" content="A knowledge base for Cuban salsa (Casino) dance traditions — styles, history, moves, and music.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%83%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --terracotta: #C1502E;
+    --terracotta-dark: #8C3A1E;
+    --brown: #3E2A1E;
+    --brown-dark: #241608;
+    --olive: #8A9A5B;
+    --olive-dark: #5C6A3B;
+    --rust: #7A2E2E;
+    --rust-dark: #5C2020;
+    --ink: #2E2119;
+    --ink-soft: #6B5A4C;
+    --cream: #F5EDE1;
+    --card: #FFFDF9;
+    --border: #E3D5C2;
+    --shadow: 0 10px 30px rgba(46, 33, 25, 0.10);
+    --shadow-strong: 0 16px 40px rgba(46, 33, 25, 0.16);
+    --highlight-bg: #F3C969;
+    --highlight-text: #2E2119;
+  }
+
+  /* Dark mode: same accent family, lightened for legibility on dark surfaces */
+  :root[data-theme="dark"] {
+    --cream: #1C1410;
+    --card: #2A2019;
+    --border: #40332A;
+    --ink: #F5EDE1;
+    --ink-soft: #C9B8A8;
+
+    --terracotta: #D9663D;
+    --terracotta-dark: #F0916A;
+    --brown: #8A6A50;
+    --brown-dark: #D9BFA0;
+    --olive: #A3B378;
+    --olive-dark: #CBD9A4;
+    --rust: #B25454;
+    --rust-dark: #E4A0A0;
+
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-strong: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  * { box-sizing: border-box; }
+
+  /* Elements that toggle [hidden] also declare their own `display` (flex,
+     inline-flex, etc.) for when they're shown — author CSS beats the
+     user-agent [hidden] rule on origin alone, regardless of specificity,
+     so without !important here those elements would never actually hide. */
+  [hidden] { display: none !important; }
+
+  *, *::before, *::after {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .brand {
+    font-family: 'Poppins', 'Inter', sans-serif;
+  }
+
+  img, svg { max-width: 100%; }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: relative;
+    background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta) 45%, var(--brown) 100%);
+    color: #fff;
+    padding: 2.6rem 1.5rem 3.6rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .header-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .header-columns {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    text-align: left;
+  }
+
+  .header-col-left {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .header-col-right {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-col-left .brand { margin: 0; }
+
+  .header-subtitle {
+    font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.95;
+    margin: 0 0 0.5rem;
+  }
+
+  .brand {
+    font-size: clamp(2.4rem, 6.8vw, 3.8rem);
+    font-weight: 800;
+    margin: 0 0 0.4rem;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+
+  .tagline {
+    font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+    font-weight: 500;
+    font-style: italic;
+    opacity: 0.95;
+    margin: 0;
+  }
+
+  @media (max-width: 720px) {
+    .header-columns {
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .header-col-left,
+    .header-col-right {
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+  }
+
+  .stripe-band {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 22px;
+    display: flex;
+  }
+  .stripe-band span { flex: 1; }
+  .stripe-band span:nth-child(1) { background: var(--olive); }
+  .stripe-band span:nth-child(2) { background: var(--terracotta-dark); }
+  .stripe-band span:nth-child(3) { background: var(--rust); }
+  .stripe-band span:nth-child(4) { background: var(--brown-dark); }
+
+  /* ---------- Nav ---------- */
+  nav.tabs-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--cream) 95%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .tabs-scroll {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tabs-scroll::-webkit-scrollbar { height: 6px; }
+  .tabs-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    padding: 0.4rem 0;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-box .search-icon {
+    position: absolute;
+    left: 0.6rem;
+    font-size: 0.8rem;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  #search-input {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.45rem 1.7rem 0.45rem 1.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    width: 118px;
+    transition: width 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #search-input:focus {
+    outline: none;
+    border-color: var(--terracotta);
+    width: 168px;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 0.4rem;
+    appearance: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--ink-soft);
+    padding: 0.1rem;
+  }
+
+  .theme-toggle {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle:hover { background: var(--border); }
+
+  .search-results {
+    background: color-mix(in srgb, var(--terracotta) 8%, var(--cream));
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .search-chip {
+    appearance: none;
+    border: 1px solid var(--terracotta);
+    background: var(--card);
+    color: var(--terracotta-dark);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .search-chip:hover {
+    background: var(--terracotta);
+    color: #fff;
+  }
+
+  .search-highlight {
+    background: var(--highlight-bg);
+    color: var(--highlight-text);
+    padding: 0 0.15em;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    #search-input { width: 90px; }
+    #search-input:focus { width: 130px; }
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    appearance: none;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--ink-soft);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tab:hover { color: var(--ink); }
+
+  .tab.active {
+    color: var(--accent-dark, var(--terracotta-dark));
+    border-bottom-color: var(--accent, var(--terracotta));
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--accent-dark, var(--olive-dark));
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Main / panels ---------- */
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2.6rem 1.5rem 4rem;
+  }
+
+  .panel { display: none; animation: fadeIn 0.35s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-head {
+    margin-bottom: 1.8rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-dark, var(--terracotta-dark));
+    background: color-mix(in srgb, var(--accent, var(--terracotta)) 14%, white);
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.7rem;
+  }
+
+  .panel-head h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+    margin: 0 0 0.6rem;
+    color: var(--ink);
+  }
+
+  .intro {
+    max-width: 760px;
+    font-size: 1.04rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Comparison cards ---------- */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+    margin-top: 2.2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Resource cards (Studios & Resources) ---------- */
+  .resource-subsection { margin-top: 2.2rem; }
+  .resource-subsection:first-of-type { margin-top: 1.8rem; }
+
+  .resource-subsection-title {
+    font-size: 1.1rem;
+    margin: 0 0 1.1rem;
+    color: var(--ink);
+  }
+
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.3rem;
+    align-items: start;
+  }
+
+  .resource-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    text-decoration: none;
+  }
+
+  .resource-link:hover { text-decoration: underline; }
+
+  /* ---------- Music differences (Genres Compared subsection) ---------- */
+  .music-differences {
+    margin-top: 2.4rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .style-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.6rem;
+    max-width: 720px;
+  }
+
+  .aside-card {
+    margin-top: 1.2rem;
+    max-width: 640px;
+    padding: 1rem 1.3rem;
+    background: color-mix(in srgb, var(--accent, var(--olive)) 8%, var(--card));
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+
+  .aside-card-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .aside-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .aside-card-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .aside-card-list li { margin-bottom: 0.5rem; }
+  .aside-card-list li:last-child { margin-bottom: 0; }
+
+  .key-artists {
+    margin-top: 2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+    max-width: 720px;
+  }
+
+  .key-artists-title {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .key-artists-caveat {
+    font-size: 0.78rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .artist-group {
+    margin-bottom: 0.8rem;
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  .artist-group:last-child { margin-bottom: 0; }
+
+  .artist-group-label {
+    display: inline-block;
+    min-width: 55px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-right: 0.6rem;
+  }
+
+  /* ---------- Section sub-nav (e.g. The Music Behind the Dance) ---------- */
+  .subnav {
+    position: sticky;
+    top: 54px;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    background: color-mix(in srgb, var(--cream) 95%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.6rem 0.8rem;
+    margin: 1rem 0 1.8rem;
+  }
+
+  .subnav-link {
+    appearance: none;
+    background: none;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+  }
+
+  .subnav-link:hover {
+    background: color-mix(in srgb, var(--accent, var(--olive)) 12%, transparent);
+    color: var(--accent-dark, var(--olive-dark));
+  }
+
+  .subsection-heading {
+    margin: 2.4rem 0 1rem;
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+
+  .subnav + .subsection-heading { margin-top: 0; }
+
+  .subsection-stub { margin-top: 0.5rem; }
+
+  .instruments-sound { margin-top: 0.5rem; }
+
+  .sub-heading {
+    margin: 2rem 0 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+  }
+
+  .instrument-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1.1rem;
+  }
+
+  .instrument-photo {
+    margin: 0;
+    text-align: center;
+  }
+
+  .instrument-photo img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .instrument-photo figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .instrument-photo figcaption strong {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--ink);
+    margin-bottom: 0.1rem;
+  }
+
+  .instrument-photo figcaption a {
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+
+  .instrument-note {
+    display: block;
+    font-style: italic;
+    opacity: 0.85;
+    margin-bottom: 0.1rem;
+  }
+
+  .listen-difference { margin-top: 0.5rem; }
+
+  .song-thumb-link {
+    position: relative;
+    display: block;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .song-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s ease;
+  }
+
+  .song-thumb-link:hover .song-thumb { transform: scale(1.03); }
+
+  .song-thumb-link::after {
+    content: "▶";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    padding-left: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+  }
+
+  .song-alt-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .style-card {
+    background: var(--card);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 1.6rem 1.5rem 1.8rem;
+    position: relative;
+    border-top: 6px solid var(--accent);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .style-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-strong);
+  }
+
+  .style-card.featured {
+    border-top-width: 6px;
+    box-shadow: var(--shadow-strong);
+  }
+
+  @media (min-width: 861px) {
+    .style-card.featured { transform: scale(1.045); z-index: 2; }
+    .style-card.featured:hover { transform: scale(1.045) translateY(-4px); }
+  }
+
+  .card-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--accent-dark, var(--terracotta-dark));
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.7rem;
+  }
+
+  .style-card h3 {
+    font-size: 1.35rem;
+    margin: 0 0 0.15rem;
+    color: var(--ink);
+  }
+
+  .style-card .subtitle {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 0 0 1.2rem;
+    font-weight: 500;
+  }
+
+  .style-row {
+    margin-bottom: 1.05rem;
+  }
+  .style-row:last-child { margin-bottom: 0; }
+
+  .style-row .label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 0.3rem;
+  }
+
+  .style-row p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  /* accent assignments */
+  .accent-terracotta { --accent: var(--terracotta); --accent-dark: var(--terracotta-dark); }
+  .accent-brown      { --accent: var(--brown);      --accent-dark: var(--brown-dark); }
+  .accent-olive      { --accent: var(--olive);      --accent-dark: var(--olive-dark); }
+  .accent-rust       { --accent: var(--rust);       --accent-dark: var(--rust-dark); }
+
+  /* ---------- Draft note ---------- */
+  .draft-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--ink-soft);
+    background: color-mix(in srgb, var(--accent, var(--brown)) 10%, white);
+    border: 1px dashed var(--border);
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    margin-top: 0.9rem;
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline {
+    position: relative;
+    margin-top: 2.4rem;
+    max-width: 720px;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    column-gap: 1.2rem;
+    padding-bottom: 2.2rem;
+  }
+
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-marker-col {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .timeline-marker-col::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    bottom: -2.2rem;
+    left: 50%;
+    width: 2px;
+    background: var(--border);
+    transform: translateX(-50%);
+  }
+
+  .timeline-item:last-child .timeline-marker-col::before { display: none; }
+
+  .timeline-dot {
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--cream);
+    box-shadow: 0 0 0 2px var(--accent);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .timeline-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.3rem 1.3rem;
+    box-shadow: var(--shadow);
+  }
+
+  .timeline-year {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    background: color-mix(in srgb, var(--accent) 14%, white);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.55rem;
+  }
+
+  .timeline-content h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.12rem;
+    color: var(--ink);
+  }
+
+  .timeline-content p {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 520px) {
+    .timeline-item { grid-template-columns: 1.6rem 1fr; column-gap: 0.8rem; }
+  }
+
+  /* ---------- Evolution map view ---------- */
+  .evolution-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.9rem;
+  }
+
+  .map-toggle-btn {
+    appearance: none;
+    border: 1px solid var(--terracotta);
+    background: var(--card);
+    color: var(--terracotta-dark);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .map-toggle-btn:hover,
+  .map-toggle-btn[aria-pressed="true"] {
+    background: var(--terracotta);
+    color: #fff;
+  }
+
+  .evolution-map-view {
+    margin-top: 2rem;
+    max-width: 900px;
+  }
+
+  .evolution-map-wrap {
+    width: 100%;
+    height: 560px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    background: var(--cream);
+  }
+
+  .evolution-map-container {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Leaflet's popup keeps its own (light) chrome regardless of site theme,
+     since it's sitting on top of always-light map tiles — only the type
+     is themed to match the rest of the page. */
+  .leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .leaflet-popup-content strong {
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 0.95rem;
+  }
+
+  .map-popup-eras {
+    margin: 0.4rem 0 0;
+    padding-left: 1.05rem;
+    font-size: 0.8rem;
+    color: #4A5A62;
+    line-height: 1.5;
+  }
+
+  .map-caveat {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0.8rem 0 0;
+    line-height: 1.5;
+  }
+
+  .map-back-btn {
+    margin-top: 1rem;
+    appearance: none;
+    border: none;
+    background: var(--terracotta);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .map-back-btn:hover { background: var(--terracotta-dark); }
+
+  @media (max-width: 600px) {
+    .evolution-map-wrap { height: 420px; }
+  }
+
+  /* ---------- Clickable terms ---------- */
+  .clickable-term {
+    cursor: pointer;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
+  }
+
+  .clickable-term:hover,
+  .clickable-term:focus-visible {
+    color: var(--accent-dark);
+  }
+
+  .clickable-term::after {
+    font-size: 0.75em;
+    margin-left: 0.1em;
+  }
+
+  .clickable-term[data-type="location"]::after { content: "📍"; }
+  .clickable-term[data-type="artist"]::after { content: "🎵"; }
+
+  /* ---------- Term side panel ---------- */
+  .term-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(46, 33, 25, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 90;
+  }
+
+  .term-panel-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .term-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: min(300px, 86vw);
+    background: var(--card);
+    box-shadow: -8px 0 30px rgba(46, 33, 25, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.28s ease, background-color 0.2s ease;
+    z-index: 95;
+    padding: 1.4rem 1.3rem;
+    overflow-y: auto;
+  }
+
+  .term-panel.open { transform: translateX(0); }
+
+  .term-panel-close {
+    appearance: none;
+    border: none;
+    background: var(--cream);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .term-panel-close:hover { background: var(--border); }
+
+  .term-panel-body h4 {
+    margin: 0 0 0.7rem;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .term-map {
+    width: 100%;
+    height: 200px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 0.3rem;
+  }
+
+  .term-panel-body img {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .term-panel-body p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .term-panel-body p.loading {
+    font-style: italic;
+  }
+
+  .term-panel-body .term-panel-source,
+  #location-card-body .term-panel-source {
+    margin-top: 1rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+
+  .term-panel-source a {
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 2px;
+  }
+
+  .term-panel-source a:hover {
+    color: var(--terracotta-dark);
+  }
+
+  /* ---------- Location floating card ---------- */
+  .location-card {
+    position: fixed;
+    z-index: 97;
+    width: 290px;
+    max-width: 90vw;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 1.1rem 1.3rem 1.3rem;
+  }
+
+  .location-card-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .location-card-close:hover { background: var(--border); }
+
+  .location-card-title {
+    margin: 0 0 0.6rem;
+    padding-right: 1.6rem;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  /* ---------- Feedback widget ---------- */
+  .feedback-toggle {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: #fff;
+    border: none;
+    font-size: 1.4rem;
+    box-shadow: var(--shadow-strong);
+    cursor: pointer;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .feedback-toggle:hover {
+    background: var(--terracotta-dark);
+    transform: scale(1.06);
+  }
+
+  .feedback-panel {
+    position: fixed;
+    bottom: 5.4rem;
+    right: 1.5rem;
+    width: min(320px, 88vw);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-strong);
+    padding: 1.3rem 1.3rem 1.4rem;
+    z-index: 81;
+    transform-origin: bottom right;
+    transform: translateY(12px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .feedback-panel.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .feedback-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+  }
+
+  .feedback-panel-head h4 {
+    margin: 0;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .feedback-field {
+    margin-bottom: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .feedback-field label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .feedback-field input,
+  .feedback-field textarea {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    color: var(--ink);
+    resize: vertical;
+  }
+
+  .feedback-field textarea { min-height: 80px; }
+
+  .feedback-field input:focus,
+  .feedback-field textarea:focus {
+    outline: none;
+    border-color: var(--terracotta);
+  }
+
+  .feedback-submit {
+    width: 100%;
+    padding: 0.65rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--terracotta);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .feedback-submit:hover { background: var(--terracotta-dark); }
+
+  .feedback-submit:disabled {
+    opacity: 0.7;
+    cursor: default;
+  }
+
+  .feedback-status {
+    margin-top: 0.9rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .feedback-status.success {
+    background: color-mix(in srgb, var(--olive) 20%, var(--card));
+    color: var(--olive-dark);
+  }
+
+  .feedback-status.error {
+    background: color-mix(in srgb, var(--rust) 16%, var(--card));
+    color: var(--rust-dark);
+  }
+
+  /* ---------- Move card / footwork diagram ---------- */
+  .move-card {
+    max-width: 640px;
+  }
+
+  .move-card-head { margin-bottom: 0.6rem; }
+
+  .move-card-head h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--ink);
+  }
+
+  .move-card-subtitle {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .move-card-desc {
+    margin: 0.6rem 0 1.1rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .footwork-diagram {
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .footwork-diagram-title {
+    margin: 0 0 1rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .footwork-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.7rem;
+    margin-bottom: 0.9rem;
+  }
+
+  @media (max-width: 560px) {
+    .footwork-row { grid-template-columns: 1fr; }
+  }
+
+  .footwork-col-title {
+    margin: 0 0 0.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  /* Every column shares the same viewBox and the same rx/ry on every
+     footprint (see markup) — width:100% here is what actually determines
+     rendered size, and since every column is an equal grid track, that
+     stays consistent across both rows. */
+  .footwork-col svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .footwork-col svg text {
+    font-family: 'Inter', sans-serif;
+  }
+
+  .foot-teal { fill: #2A8C82; stroke: #1B5F58; stroke-width: 1.5; }
+  .foot-coral { fill: #E8734A; stroke: #B8532F; stroke-width: 1.5; }
+  .foot-teal.faded, .foot-coral.faded { opacity: 0.35; }
+
+  .foot-number {
+    font-size: 13px;
+    font-weight: 700;
+    fill: #fff;
+    text-anchor: middle;
+  }
+
+  .foot-number.faded { opacity: 0.75; }
+
+  .foot-label {
+    font-size: 10px;
+    fill: var(--ink-soft);
+    text-anchor: middle;
+  }
+
+  .foot-label-faded {
+    font-size: 9.5px;
+    font-style: italic;
+    fill: var(--ink-soft);
+    text-anchor: middle;
+    opacity: 0.85;
+  }
+
+  .footwork-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.4rem 0;
+  }
+
+  .footwork-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+  }
+
+  .legend-teal { background: #2A8C82; }
+  .legend-coral { background: #E8734A; }
+
+  /* ---------- Coming soon panels ---------- */
+  .soon-card {
+    background: var(--card);
+    border: 2px dashed var(--accent);
+    border-radius: 20px;
+    padding: 3rem 1.8rem;
+    text-align: center;
+    max-width: 640px;
+    margin: 2rem auto 0;
+  }
+
+  .soon-icon {
+    font-size: 2.6rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .soon-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--accent-dark, var(--terracotta-dark));
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+
+  .soon-card p {
+    color: var(--ink-soft);
+    line-height: 1.6;
+    font-size: 0.98rem;
+    margin: 0;
+  }
+
+  /* ---------- Clave rhythm visualizer ---------- */
+  .clave-widget {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.6rem 1.6rem 1.8rem;
+    margin-top: 2rem;
+    max-width: 820px;
+    box-shadow: var(--shadow);
+  }
+
+  .clave-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1.3rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .segmented-btn {
+    appearance: none;
+    border: none;
+    background: none;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .segmented-btn.active {
+    background: var(--terracotta);
+    color: #fff;
+  }
+
+  .clave-measure-labels {
+    display: flex;
+    margin-bottom: 0.4rem;
+    padding: 0 2px;
+  }
+
+  .measure-label {
+    flex: 1;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+  }
+
+  .clave-grid {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .clave-box {
+    width: 20px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+  }
+
+  .clave-box.beat-start {
+    border-left-width: 2px;
+    border-left-color: var(--ink-soft);
+  }
+
+  .clave-box.measure-divider { margin-left: 12px; }
+
+  .clave-box.hit {
+    background: var(--terracotta);
+    border-color: var(--terracotta-dark);
+  }
+
+  .clave-box.playhead {
+    box-shadow: 0 0 0 3px var(--highlight-bg);
+  }
+
+  .clave-playback-row {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-top: 1.1rem;
+    flex-wrap: wrap;
+  }
+
+  .clave-play-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: var(--terracotta);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clave-play-btn:hover { background: var(--terracotta-dark); }
+  .clave-play-btn.playing { background: var(--brown); }
+
+  .bpm-control {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .bpm-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.35rem;
+  }
+
+  #bpm-value { color: var(--terracotta-dark); }
+
+  .bpm-track-wrap {
+    position: relative;
+    height: 26px;
+    display: flex;
+    align-items: center;
+  }
+
+  .bpm-zone {
+    position: absolute;
+    top: 50%;
+    height: 8px;
+    transform: translateY(-50%);
+    border-radius: 4px;
+  }
+
+  .bpm-zone-son {
+    left: 12.5%;
+    width: 25%;
+    background: color-mix(in srgb, var(--olive) 55%, transparent);
+  }
+
+  .bpm-zone-timba {
+    left: 37.5%;
+    width: 62.5%;
+    background: color-mix(in srgb, var(--rust) 45%, transparent);
+  }
+
+  #bpm-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: transparent;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+  }
+
+  #bpm-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  #bpm-slider::-moz-range-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  #bpm-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    border: 3px solid var(--card);
+    box-shadow: 0 0 0 1px var(--terracotta-dark);
+    margin-top: -7px;
+    cursor: pointer;
+  }
+
+  #bpm-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    border: 3px solid var(--card);
+    box-shadow: 0 0 0 1px var(--terracotta-dark);
+    cursor: pointer;
+  }
+
+  .bpm-zone-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+
+  .bpm-caveat {
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0.6rem 0 0;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    text-align: center;
+    padding: 2rem 1.5rem 2.6rem;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  footer .dots span {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin: 0 4px 0.8rem;
+  }
+  footer .dots span:nth-child(1) { background: var(--terracotta); }
+  footer .dots span:nth-child(2) { background: var(--brown); }
+  footer .dots span:nth-child(3) { background: var(--olive); }
+  footer .dots span:nth-child(4) { background: var(--rust); }
+
+  .disclaimer {
+    max-width: 600px;
+    margin: 1.2rem auto 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .disclaimer summary {
+    cursor: pointer;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    list-style: none;
+  }
+
+  .disclaimer summary::-webkit-details-marker { display: none; }
+
+  .disclaimer summary::before {
+    content: "▸ ";
+    display: inline-block;
+    transition: transform 0.15s ease;
+  }
+
+  .disclaimer[open] summary::before { transform: rotate(90deg); }
+
+  .disclaimer summary:hover { color: var(--terracotta-dark); }
+
+  .disclaimer-content {
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .disclaimer-content h5 {
+    margin: 0 0 0.6rem;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+  }
+
+  .disclaimer-content p { margin: 0 0 0.8rem; }
+  .disclaimer-content p:last-child { margin-bottom: 0; }
+
+  .disclaimer-content a {
+    color: var(--terracotta-dark);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-columns">
+      <div class="header-col-left">
+        <h1 class="brand">Rueda Center</h1>
+      </div>
+      <div class="header-col-right">
+        <p class="header-subtitle">Cuban Salsa Resource Hub</p>
+        <p class="tagline">A living knowledge base for Casino &amp; Cuban salsa culture</p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe-band"><span></span><span></span><span></span><span></span></div>
+</header>
+
+<nav class="tabs-bar">
+  <div class="tabs-scroll" role="tablist" aria-label="Site sections">
+    <button class="tab accent-terracotta active" data-target="styles" role="tab" aria-selected="true">On1 vs On2 vs Casino</button>
+    <button class="tab accent-brown" data-target="evolution" role="tab" aria-selected="false">Evolution</button>
+    <button class="tab accent-olive" data-target="structure" role="tab" aria-selected="false">The Music Behind the Dance</button>
+    <button class="tab accent-rust" data-target="basics" role="tab" aria-selected="false">Basic Moves</button>
+    <button class="tab accent-olive" data-target="studios" role="tab" aria-selected="false">Studios &amp; Resources</button>
+    <!-- "Move Names" tab intentionally removed from nav — section content
+         preserved below (still reachable by direct URL hash), just not
+         linked from here. Restore this button to bring it back. -->
+  </div>
+  <div class="nav-controls">
+    <div class="search-box">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="search" id="search-input" placeholder="Search" aria-label="Search site content">
+      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+    </div>
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">🌙</button>
+  </div>
+</nav>
+<div id="search-results" class="search-results" hidden></div>
+
+<main>
+
+  <!-- 1. ON1 vs ON2 vs CASINO -->
+  <section id="styles" class="panel active accent-terracotta">
+    <div class="panel-head">
+      <span class="eyebrow">Section 1</span>
+      <h2>On1 vs On2 vs Casino</h2>
+      <p class="intro">
+        Ask five dancers what "salsa" means and you'll get five different answers — and in Cuba,
+        they might not even use that word. This page untangles three related but distinct traditions:
+        two LA/NY-born <em>Salsa</em> styles built around a linear slot and a fixed break count, and
+        <strong>Casino</strong>, the original Cuban partner dance that predates the on1/on2 debate
+        entirely and organizes itself around circles, community, and the clave. Knowing the difference
+        makes it a lot easier to recognize what you're watching — and what you're dancing.
+      </p>
+    </div>
+
+    <div class="card-grid">
+
+      <!-- On1 -->
+      <div class="style-card accent-terracotta">
+        <span class="card-badge">Salsa</span>
+        <h3>On1</h3>
+        <p class="subtitle">LA Style</p>
+
+        <div class="style-row">
+          <div class="label">⏱ Timing</div>
+          <p>Breaks forward on count 1, back on count 5. Dancers move in a straight line or "slot,"
+          independent of exactly where the clave falls.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">📍 Origin</div>
+          <p>Los Angeles, 1990s — grew out of Cuban and Puerto Rican mambo/salsa via dancers like the
+          Vazquez brothers, blending ballroom technique with Latin social dance.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">💫 Characteristic Moves</div>
+          <p>Cross-body lead, fast multiple spins, dramatic dips, styled shines, sharp arm styling
+          built for the stage.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">🎭 Feel &amp; Culture</div>
+          <p>Performance-first. Born on social floors but perfected for competitions, showcases, and
+          congresses — sharp, flashy, and highly technical.</p>
+        </div>
+      </div>
+
+      <!-- Casino (featured/center) -->
+      <div class="style-card accent-brown featured">
+        <span class="card-badge">The Original</span>
+        <h3>Casino</h3>
+        <p class="subtitle">Cuban Salsa</p>
+
+        <div class="style-row">
+          <div class="label">⏱ Timing</div>
+          <p>Rooted in the clave and tumbao rather than a fixed "on-count" rule. The basic step breaks
+          on 1, but the whole dance is organized around circles and partner exchange, not a linear slot.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">📍 Origin</div>
+          <p>Havana, Cuba, 1950s — named for the Casino Deportivo social clubs where it was danced,
+          evolving out of Son, Danzón, and Afro-Cuban rumba.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">💫 Characteristic Moves</div>
+          <p>Rueda de Casino (called-out circle dancing), Dile Que No, Enchufla, Vacílala, Setenta, and
+          constant Cuban hip and body motion ("Cuban motion").</p>
+        </div>
+        <div class="style-row">
+          <div class="label">🎭 Feel &amp; Culture</div>
+          <p>Social and communal by design — meant to be danced in a rueda with friends, playful and
+          improvisational, deeply tied to Afro-Cuban music and community.</p>
+        </div>
+      </div>
+
+      <!-- On2 -->
+      <div class="style-card accent-olive">
+        <span class="card-badge">Salsa</span>
+        <h3>On2</h3>
+        <p class="subtitle">Mambo / New York Style</p>
+
+        <div class="style-row">
+          <div class="label">⏱ Timing</div>
+          <p>Breaks forward on count 2, back on count 6 — timed to land with the conga tumbao and
+          clave, which many dancers feel matches the music's phrasing more closely.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">📍 Origin</div>
+          <p>New York City — rooted in 1950s Palladium Ballroom mambo, codified as "On2" by Eddie
+          Torres in the 1980s–90s.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">💫 Characteristic Moves</div>
+          <p>Cross-body lead (shared with On1), intricate shines, syncopated footwork, and a strong
+          emphasis on hitting horn and percussion accents.</p>
+        </div>
+        <div class="style-row">
+          <div class="label">🎭 Feel &amp; Culture</div>
+          <p>Musicality-obsessed. Grew out of the jazz-age mambo scene; dancers pride themselves on
+          dancing "with the music" rather than just to a beat.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 2. EVOLUTION -->
+  <section id="evolution" class="panel accent-brown">
+    <div class="panel-head">
+      <span class="eyebrow">Section 2</span>
+      <h2>Evolution</h2>
+      <p class="intro">A visual timeline tracing music and dance traditions from Son in the 1920s through Timba today.</p>
+      <div class="evolution-controls">
+        <span class="draft-note">✎ Draft content — needs dancer's-eye fact check</span>
+        <button type="button" id="map-view-toggle" class="map-toggle-btn" aria-pressed="false">🗺️ Map View</button>
+      </div>
+    </div>
+
+    <div class="timeline" id="evolution-timeline">
+
+      <div class="timeline-item accent-terracotta">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">1920s–1930s</span>
+          <h3>Son Cubano Takes Root</h3>
+          <p>Son emerged from
+          <span class="clickable-term" data-type="location" data-name="Oriente province" tabindex="0" role="button">Oriente province</span>
+          (<span class="clickable-term" data-type="location" data-name="Santiago de Cuba" tabindex="0" role="button">Santiago de Cuba</span>)
+          and spread to <span class="clickable-term" data-type="location" data-name="Havana" tabindex="0" role="button">Havana</span>,
+          blending Spanish string/melody traditions with Afro-Cuban percussion and call-and-response
+          vocals. Groups like the
+          <span class="clickable-term" data-type="artist" data-wiki="Trío_Matamoros" tabindex="0" role="button">Trio Matamoros</span>
+          helped popularize the sound nationally. This is the rhythmic and musical foundation
+          everything later builds on.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item accent-brown">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">1940s</span>
+          <h3>Mambo and Danzón-Cha Emerge</h3>
+          <p><span class="clickable-term" data-type="artist" data-wiki="Arsenio_Rodríguez" tabindex="0" role="button">Arsenio Rodríguez</span>
+          expanded the son ensemble (adding piano, conga, extra horns) and is widely credited as a key
+          architect of what became mambo. Dancers began adding more elaborate partner turns and
+          footwork on top of existing son and danzón structures.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item accent-olive">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">1950s</span>
+          <h3>Casino Is Born at Havana's Social Clubs</h3>
+          <p>The dance we now call "Casino" took shape in members-only social/sport clubs in Havana —
+          most famously El Casino Deportivo, which gave the dance its name. These clubs mixed son,
+          mambo, cha-cha-chá, and rumba guaguancó into a fast, circular partner dance. Around the same
+          period, Havana's nightclub scene (Tropicana, Havana Yacht Club, and others) was drawing
+          international attention to Cuban music and dance.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item accent-rust">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">1950s–60s</span>
+          <h3>Rueda de Casino and the Post-Revolution Shift</h3>
+          <p>Casino dancing spread beyond private clubs into the streets, parking lots, and public
+          dance halls, evolving into "Rueda de Casino" — a circle format where couples rotate partners
+          on called moves. After 1959, many of Havana's casinos and clubs closed, but the dance style
+          itself kept evolving independent of them.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item accent-terracotta">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">1970s</span>
+          <h3>Miami and New York Reshape the Sound</h3>
+          <p>Cuban musicians who left the island after the Revolution settled heavily in
+          <span class="clickable-term" data-type="location" data-name="Miami" tabindex="0" role="button">Miami</span>,
+          while Puerto Rican and other Latin communities in
+          <span class="clickable-term" data-type="location" data-name="New York" tabindex="0" role="button">New York</span>'s
+          "El Barrio" (Spanish Harlem) fused Cuban dance music with jazz and local influences. Fania
+          Records became the hub for this new sound and gave it the commercial name "Salsa" — distinct
+          from, but descended from, Cuban Casino.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item accent-brown">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">1980s–1990s</span>
+          <h3>Timba Emerges in Cuba</h3>
+          <p>While "salsa" became a global genre outside Cuba, musicians on the island kept developing
+          their own sound. Bands like Los Van Van and NG La Banda pioneered "Timba" — a faster, more
+          percussive, jazz-and-funk-infused evolution of Cuban dance music, built specifically for
+          Casino dancers.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item accent-olive">
+        <div class="timeline-marker-col"><span class="timeline-dot"></span></div>
+        <div class="timeline-content">
+          <span class="timeline-year">Today</span>
+          <h3>A Global Dance With Cuban Roots</h3>
+          <p>Rueda de Casino and Cuban-style salsa are now danced worldwide, from Havana to Brooklyn,
+          often to a mix of classic son, 1990s–2000s Timba, and contemporary Cuban dance music. The
+          circular, partner-swapping, playful spirit of the original casino clubs remains at its
+          core.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="evolution-map-view" id="evolution-map-view" hidden>
+      <div class="evolution-map-wrap">
+        <div id="evolution-map-container" class="evolution-map-container"></div>
+      </div>
+      <p class="map-caveat">
+        Locations are real coordinates on a live Leaflet + OpenStreetMap map — pan and zoom freely.
+        The dashed line is an illustrative chronological path (Santiago de Cuba → Havana → Miami →
+        New York), not a literal historical travel route.
+      </p>
+      <button type="button" id="map-back-btn" class="map-back-btn">← Back to Timeline</button>
+    </div>
+  </section>
+
+  <!-- 3. THE MUSIC BEHIND THE DANCE -->
+  <section id="structure" class="panel accent-olive">
+    <div class="panel-head">
+      <span class="eyebrow">Section 3</span>
+      <h2>The Music Behind the Dance</h2>
+      <p class="intro">How a typical Cuban salsa or Timba song is built, from intro to montuno to descarga —
+      starting with the clave that holds it all together.</p>
+    </div>
+
+    <nav class="subnav" aria-label="The Music Behind the Dance subsections">
+      <a class="subnav-link" href="#song-structure">Song Structure</a>
+      <a class="subnav-link" href="#genres-compared">Genres Compared</a>
+      <a class="subnav-link" href="#instruments-sound">Instruments &amp; Sound</a>
+      <a class="subnav-link" href="#listen-difference">Listen to the Difference</a>
+    </nav>
+
+    <h3 id="song-structure" class="subsection-heading">Song Structure</h3>
+    <p class="intro">How a typical Cuban salsa/Timba song is built, from intro to final coda.</p>
+    <span class="draft-note">✎ Draft content — needs dancer's-eye fact check</span>
+
+    <div class="style-stack">
+      <div class="style-card accent-olive">
+        <span class="card-badge">Opening</span>
+        <h3>Introduction</h3>
+        <div class="style-row">
+          <p>Often a short instrumental passage that previews the montuno section that comes later
+          in the song.</p>
+        </div>
+      </div>
+
+      <div class="style-card accent-olive">
+        <span class="card-badge">Verse</span>
+        <h3>Cuerpo ("Body")</h3>
+        <div class="style-row">
+          <p>The calmer verse section, where most of the lyrics and storytelling happen. The lead
+          vocalist carries most of this section, with the rhythm section playing more subdued,
+          supportive patterns.</p>
+        </div>
+      </div>
+
+      <div class="style-card accent-olive">
+        <span class="card-badge">Main Event</span>
+        <h3>Montuno</h3>
+        <div class="style-row">
+          <p>The song's main, most energetic section — call-and-response between the lead singer
+          and the coro (chorus), horn mambos, and improvisation. This is usually where dancers feel
+          the energy shift and the "action" of the song really begins.</p>
+        </div>
+      </div>
+
+      <div class="style-card accent-olive">
+        <span class="card-badge">Horn Highlight</span>
+        <h3>Mambo</h3>
+        <div class="style-row">
+          <p>A horn-led instrumental highlight within the montuno, where the trumpets, saxophones,
+          and trombones take over the melody with a repeated, punchy figure. In Timba, singers
+          sometimes shout "¡Mambo!" to cue this section explicitly.</p>
+        </div>
+      </div>
+
+      <div class="style-card accent-olive">
+        <span class="card-badge">Wind-Down</span>
+        <h3>Ending / Coda</h3>
+        <div class="style-row">
+          <p>Often echoes the introduction, winding the energy back down as the song closes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="aside-card accent-olive">
+      <span class="aside-card-label">Typical Timba Song Structure</span>
+      <ol class="aside-card-list">
+        <li>Introduction — often previews the montuno section that comes later</li>
+        <li>Cuerpo ("body") — the calmer verse section, where most of the lyrics/storytelling
+        happens</li>
+        <li>Montuno — the song's main, most energetic section: call-and-response between the lead
+        singer and coro (chorus), horn mambos, and — in Timba specifically — gear changes</li>
+        <li>Mambo — horn-led instrumental highlight within the montuno</li>
+        <li>Ending/Coda — often echoes the introduction, winding the energy back down</li>
+      </ol>
+    </div>
+
+    <div class="clave-widget" id="clave-widget">
+      <div class="clave-controls-row">
+        <div class="segmented" role="group" aria-label="Clave type">
+          <button type="button" class="segmented-btn active" data-clave="son">Son Clave</button>
+          <button type="button" class="segmented-btn" data-clave="rumba">Rumba Clave (Guaguancó)</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Clave orientation" id="orientation-toggle">
+          <button type="button" class="segmented-btn active" data-orientation="3-2">3-2</button>
+          <button type="button" class="segmented-btn" data-orientation="2-3">2-3</button>
+        </div>
+      </div>
+
+      <div class="clave-measure-labels" id="clave-measure-labels">
+        <span class="measure-label" data-role="three">3-side</span>
+        <span class="measure-label" data-role="two">2-side</span>
+      </div>
+
+      <div class="clave-grid" id="clave-grid"></div>
+
+      <span class="draft-note" id="rumba-note" hidden>✎ Rumba clave hit placement shown here is a common
+      approximation — needs a percussionist's-eye confirmation on exact timing.</span>
+
+      <div class="clave-playback-row">
+        <button type="button" id="clave-play" class="clave-play-btn" aria-label="Play clave pattern">▶</button>
+
+        <div class="bpm-control">
+          <div class="bpm-header">
+            <label for="bpm-slider">Tempo</label>
+            <span id="bpm-value">96 BPM</span>
+          </div>
+          <div class="bpm-track-wrap">
+            <div class="bpm-zone bpm-zone-son"></div>
+            <div class="bpm-zone bpm-zone-timba"></div>
+            <input type="range" id="bpm-slider" min="80" max="160" value="96" step="1" aria-label="Tempo in beats per minute">
+          </div>
+          <div class="bpm-zone-labels">
+            <span>Classic Son ~90–110</span>
+            <span>Timba ~110–150+</span>
+          </div>
+          <p class="bpm-caveat">Ranges are approximate and vary by song.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="music-differences">
+      <h3 id="genres-compared" class="resource-subsection-title">Genres Compared</h3>
+      <p class="intro">Son, Salsa, Timba, and Guaguancó are often confused — here's how they
+      actually differ.</p>
+
+      <span class="draft-note">ℹ️ A quick note before diving in: even musicologists debate exactly
+      where the lines fall between these styles. What follows are commonly described differences,
+      not hard rules — plenty of songs blur or cross them.</span>
+
+      <div class="style-stack">
+        <div class="style-card accent-olive">
+          <span class="card-badge">Root Style</span>
+          <h3>Son</h3>
+          <div class="style-row">
+            <p>Son is the root. Originating in Oriente province and spreading to Havana in the
+            early 20th century, it's built on relatively simple, elegant instrumentation — guitar
+            or tres, bass, bongos, maracas, claves — organized around the son clave rhythm.
+            Everything below descends from it in some way.</p>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Global Export</span>
+          <h3>Salsa</h3>
+          <div class="style-row">
+            <p>Salsa (as commonly played outside Cuba) stays close to Son and Son Montuno,
+            expanding the ensemble with a fuller horn section but keeping largely the same
+            rhythmic backbone. Son clave — usually in the 2-3 orientation — is nearly always
+            present, even when it's implied rather than physically played on clave sticks.</p>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Most Eclectic</span>
+          <h3>Timba</h3>
+          <div class="style-row">
+            <p>Timba is the most eclectic of the four. It keeps a traditional charanga-style core
+            (bass, conga, cowbell, piano, violins, flute, expanded horns) but permanently adds a
+            drum kit and synthesizer — instruments you generally won't hear in classic salsa.
+            Rhythmically, it draws much more heavily on rumba and guaguancó than salsa does, and
+            rumba clave shows up far more often. Timba composers also frequently shift clave
+            direction mid-song, something salsa arrangements rarely do. Beyond the instrumentation,
+            Timba is known for extended coro-pregón (call-and-response) sections, storytelling
+            lyrics, and frequent references to Afro-Cuban religious traditions like Santería — all
+            more pronounced than in typical salsa.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="aside-card accent-olive">
+        <span class="aside-card-label">A Note on Guaguancó</span>
+        <p>This is a rumba subgenre, not something people usually "dance salsa to" on its own —
+        but it's one of the deepest roots Timba draws from, both rhythmically (rumba clave) and
+        culturally. When you hear extra syncopation or a rawer, more Afro-Cuban percussive feel in
+        a Timba track, guaguancó is often part of why.</p>
+      </div>
+
+      <div class="key-artists">
+        <h4 class="key-artists-title">Key Artists by Style
+          <span class="key-artists-caveat">(commonly cited — not exhaustive)</span>
+        </h4>
+
+        <div class="artist-group">
+          <span class="artist-group-label">Son</span>
+          <span class="clickable-term" data-type="artist" data-wiki="Trío_Matamoros" tabindex="0" role="button">Trio Matamoros</span>,
+          <span class="clickable-term" data-type="artist" data-wiki="Arsenio_Rodríguez" tabindex="0" role="button">Arsenio Rodríguez</span>
+        </div>
+        <div class="artist-group">
+          <span class="artist-group-label">Salsa</span>
+          <span class="clickable-term" data-type="artist" data-wiki="Celia_Cruz" tabindex="0" role="button">Celia Cruz</span>
+        </div>
+        <div class="artist-group">
+          <span class="artist-group-label">Timba</span>
+          <span class="clickable-term" data-type="artist" data-wiki="Los_Van_Van" tabindex="0" role="button">Los Van Van</span>,
+          <span class="clickable-term" data-type="artist" data-wiki="NG_La_Banda" tabindex="0" role="button">NG La Banda</span>,
+          <span class="clickable-term" data-type="artist" data-wiki="Charanga_Habanera" tabindex="0" role="button">Charanga Habanera</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="instruments-sound">
+      <h3 id="instruments-sound" class="subsection-heading">Instruments &amp; Sound</h3>
+      <p class="intro">What to listen for — the instruments, timing, and signature sounds that
+      define each style.</p>
+      <span class="draft-note">✎ Draft content — needs dancer's-eye fact check</span>
+
+      <h4 class="sub-heading">Instrumentation — What to Listen For</h4>
+
+      <div class="style-stack">
+        <div class="style-card accent-olive">
+          <span class="card-badge">Son</span>
+          <h3>Small &amp; Acoustic</h3>
+          <div class="style-row">
+            <p>Guitar or tres, upright bass, bongos, maracas, claves — small, acoustic, intimate.
+            Everything you hear is "real" instruments, no amplification tricks.</p>
+          </div>
+          <div class="instrument-photo-grid">
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tres_cubano.jpg?width=300" alt="A tres, a Cuban three-course guitar" loading="lazy">
+              <figcaption>
+                <strong>Tres</strong>
+                Photo: Derek Blackadder, <a href="https://commons.wikimedia.org/wiki/File:Tres_cubano.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY-SA 2.0
+              </figcaption>
+            </figure>
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Claves.jpg?width=300" alt="A pair of claves" loading="lazy">
+              <figcaption>
+                <strong>Claves</strong>
+                Photo: Wikimedia Commons user "っ", <a href="https://commons.wikimedia.org/wiki/File:Claves.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY-SA 3.0
+              </figcaption>
+            </figure>
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bongos.jpg?width=300" alt="A pair of bongos" loading="lazy">
+              <figcaption>
+                <strong>Bongos</strong>
+                Photo: Nicole Gordine, <a href="https://commons.wikimedia.org/wiki/File:Bongos.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY 3.0
+              </figcaption>
+            </figure>
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Maracas.jpg?width=300" alt="A pair of wooden maracas" loading="lazy">
+              <figcaption>
+                <strong>Maracas</strong>
+                Photo: Axel Heymann, <a href="https://commons.wikimedia.org/wiki/File:Maracas.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY-SA 3.0
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Salsa</span>
+          <h3>Fuller Horns</h3>
+          <div class="style-row">
+            <p>Similar core to Son, expanded with a fuller horn section (trumpets, sometimes
+            trombones) and piano.</p>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Timba</span>
+          <h3>Charanga Core + Kit &amp; Synth</h3>
+          <div class="style-row">
+            <p>Keeps a traditional charanga base (piano, bass, congas, violins, flute) but
+            permanently adds a drum kit and often a synthesizer — instruments you generally won't
+            hear in classic Son or Salsa. The horn section is often larger and more virtuosic,
+            sometimes drawing on jazz phrasing.</p>
+          </div>
+          <div class="instrument-photo-grid">
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Congas.JPG?width=300" alt="A pair of congas" loading="lazy">
+              <figcaption>
+                <strong>Congas</strong>
+                Photo: Añoranza, <a href="https://commons.wikimedia.org/wiki/File:Congas.JPG" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY-SA 3.0
+              </figcaption>
+            </figure>
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Timbalesy_HLTBR-1011_firmy_Hayman.jpg?width=300" alt="A pair of timbales" loading="lazy">
+              <figcaption>
+                <strong>Timbales</strong>
+                Photo: muzyczny.pl, <a href="https://commons.wikimedia.org/wiki/File:Timbalesy_HLTBR-1011_firmy_Hayman.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY-SA 4.0
+              </figcaption>
+            </figure>
+            <figure class="instrument-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Guira_from_Dominican_Repub.jpg?width=300" alt="A güira, a metal scraper percussion instrument" loading="lazy">
+              <figcaption>
+                <strong>Güira / Güiro</strong>
+                <span class="instrument-note">Shows up across multiple genres, not just Timba.</span>
+                Photo: Tim Ross, <a href="https://commons.wikimedia.org/wiki/File:Guira_from_Dominican_Repub.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, public domain
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="sub-heading">Timing &amp; Clave — What to Listen For</h4>
+
+      <div class="style-row">
+        <p>Almost everything here is organized around clave — a 2-3 or 3-2 rhythmic pattern that
+        acts like the music's skeleton, even when it's implied rather than physically played on
+        clave sticks.</p>
+      </div>
+      <div class="style-row">
+        <p>Son and Salsa typically stay in one clave direction (usually 2-3) for the whole song.</p>
+      </div>
+      <div class="style-row">
+        <p>Timba composers frequently shift clave direction mid-song — something called "clave
+        license" — and lean much more on rumba clave than son clave, especially in
+        guaguancó-influenced sections.</p>
+      </div>
+
+      <h4 class="sub-heading">Signature Sounds to Listen For</h4>
+
+      <div class="style-stack">
+        <div class="style-card accent-olive">
+          <span class="card-badge">Campana</span>
+          <h3>The Cowbell (Campana)</h3>
+          <div class="style-row">
+            <p>In the livelier sections, listen for a steady, driving cowbell pattern — this
+            usually signals the song has shifted into its most energetic part.</p>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Mambo</span>
+          <h3>"Mambo" Moments</h3>
+          <div class="style-row">
+            <p>When you hear the singer shout "¡Mambo!" or the horns suddenly take over the melody
+            with a repeated punchy figure, that's the mambo section — a horn-led instrumental
+            highlight.</p>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Bloques</span>
+          <h3>Bloques</h3>
+          <div class="style-row">
+            <p>Short, sudden unison "hits" where the whole band stops and stabs a rhythmic figure
+            together, then continues — a hallmark of Timba especially.</p>
+          </div>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Timba Only</span>
+          <h3>Gear Changes</h3>
+          <div class="style-row">
+            <p>Listen for moments where the bass and congas suddenly drop out or change character
+            entirely (sometimes just a sliding bass or sparse percussion) — this is a "gear" shift,
+            one of Timba's signature tricks, and often cues dancers to change what they're doing on
+            the floor.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listen-difference">
+      <h3 id="listen-difference" class="subsection-heading">Listen to the Difference</h3>
+      <p class="intro">Nine songs, five styles — hear what makes each one distinct.</p>
+
+      <div class="resource-grid">
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Son</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=LfdwBDo2jqA" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/LfdwBDo2jqA/hqdefault.jpg" alt="Son de la Loma video thumbnail" loading="lazy">
+          </a>
+          <h3>"Son de la Loma"</h3>
+          <p class="subtitle">Trío Matamoros (1928)</p>
+          <div class="style-row">
+            <p>Composed by Miguel Matamoros, this is one of the most iconic and enduring Son
+            classics — a clear example of the genre's simple, elegant instrumentation and
+            clave-driven rhythm.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=LfdwBDo2jqA" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Salsa</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=mOiHSn2IFww" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/mOiHSn2IFww/hqdefault.jpg" alt="Quimbara video thumbnail" loading="lazy">
+          </a>
+          <h3>"Quimbara"</h3>
+          <p class="subtitle">Celia Cruz &amp; Johnny Pacheco (1974)</p>
+          <div class="style-row">
+            <p>From the album "Celia &amp; Johnny," widely considered one of the signature songs
+            of salsa's golden era — Fania/NYC lineage, not Cuba-based Timba, even though it's
+            commonly danced to as "salsa" alongside Timba on the social floor.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=mOiHSn2IFww" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Timba — Origins</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=KJtMWts8HMk" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/KJtMWts8HMk/hqdefault.jpg" alt="Los Sitios Entero video thumbnail" loading="lazy">
+          </a>
+          <h3>"Los Sitios Entero"</h3>
+          <p class="subtitle">NG La Banda (1989–90, from "En la Calle")</p>
+          <div class="style-row">
+            <p>NG La Banda, led by flutist José Luis "El Tosco" Cortés, is widely credited with
+            coining the term "timba" and pioneering the sound with "En la Calle" — generally
+            considered the first true timba album.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=KJtMWts8HMk" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Timba — 1980s</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=HfTRI_zftYM" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/HfTRI_zftYM/hqdefault.jpg" alt="Sandunguera video thumbnail" loading="lazy">
+          </a>
+          <h3>"Sandunguera"</h3>
+          <p class="subtitle">Los Van Van (1980s)</p>
+          <div class="style-row">
+            <p>One of Los Van Van's most iconic songs, exemplifying the band's pioneering
+            songo/timba sound — synthesizers, drum kit, and all, layered over a traditional
+            charanga base.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=HfTRI_zftYM" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Timba — Modern</span>
+          <a class="song-thumb-link" href="https://youtu.be/lPovMFJQczE" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/lPovMFJQczE/hqdefault.jpg" alt="Saka Laka Tiki Taka video thumbnail" loading="lazy">
+          </a>
+          <h3>"Saka Laka Tiki Taka"</h3>
+          <p class="subtitle">Nic N'Taya &amp; Marlon Caro (2025)</p>
+          <div class="style-row">
+            <p>Released May 2025, this track shows where Timba's sound has gone in the 2020s. Nic
+            N'Taya is a Miami-based group (formed 2005) blending Changüí, classic Timba, rumba, and
+            other Afro-Cuban rhythms into a modern, contemporary sound.</p>
+          </div>
+          <a class="resource-link" href="https://youtu.be/lPovMFJQczE" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Timba's Piano Roots</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=S3Lj9ua0-AQ" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/S3Lj9ua0-AQ/hqdefault.jpg" alt="Como traigo la yuca video thumbnail" loading="lazy">
+          </a>
+          <h3>"Como traigo la yuca" <span class="song-alt-title">(also "Dile a Catalina")</span></h3>
+          <p class="subtitle">Arsenio Rodríguez</p>
+          <div class="style-row">
+            <p>One of Arsenio Rodríguez's most famous compositions. Arsenio was the first to bring
+            piano into the traditional son conjunto in the late 1930s, and the piano guajeo style
+            he pioneered directly influenced the piano tumbaos that later defined 1990s Timba — a
+            great example of hearing where Timba's piano DNA actually comes from.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=S3Lj9ua0-AQ" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Rumba</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=gJVT_5swkhA" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/gJVT_5swkhA/hqdefault.jpg" alt="Rumba Guaguancó video thumbnail" loading="lazy">
+          </a>
+          <h3>Guaguancó</h3>
+          <p class="subtitle">"El Solar de los 6," Havana (2011)</p>
+          <div class="style-row">
+            <p>Guaguancó is the most widely known and danced style of rumba, characterized by its
+            playful, flirtatious dynamic between partners — centered on the vacunao, a teasing
+            pursuit gesture from the man that the woman evades or blocks. It's danced at a livelier
+            tempo than Yambú, and its rhythmic DNA (especially rumba clave) is one of the deepest
+            influences on Timba.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=gJVT_5swkhA" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Rumba</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=KMGaWp621FU" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/KMGaWp621FU/hqdefault.jpg" alt="Rumba Yambú video thumbnail" loading="lazy">
+          </a>
+          <h3>Yambú</h3>
+          <p class="subtitle">"El Solar de los 6," Havana</p>
+          <div class="style-row">
+            <p>Yambú is widely considered the oldest style of rumba, danced at a slower, more
+            relaxed tempo than guaguancó. Unlike guaguancó, Yambú traditionally does not include
+            the vacunao — historically it was even called "rumba de los viejos" ("old people's
+            rumba") for its gentler, more measured movement quality.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=KMGaWp621FU" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">The Debate, In One Song</span>
+          <a class="song-thumb-link" href="https://www.youtube.com/watch?v=Okw2GJiFxWA" target="_blank" rel="noopener noreferrer">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/Okw2GJiFxWA/hqdefault.jpg" alt="Mi Salsa video thumbnail" loading="lazy">
+          </a>
+          <h3>"Mi Salsa"</h3>
+          <p class="subtitle">Alexander Abreu &amp; Havana D'Primera (2021)</p>
+          <div class="style-row">
+            <p>Written by Elio Revé Matos, this track embodies the genre-naming debate this whole
+            section is about — the lyrics themselves call it timba ("this is yesterday's timba,
+            and we defend it") while the title claims it as "salsa." Havana D'Primera, led by
+            trumpeter Alexander Abreu, carries the timba tradition into the 2010s-2020s.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/watch?v=Okw2GJiFxWA" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BASIC MOVES -->
+  <section id="basics" class="panel accent-rust">
+    <div class="panel-head">
+      <span class="eyebrow">Section 4</span>
+      <h2>Basic Moves</h2>
+      <p class="intro">The fundamental Cuban salsa moves, and how each one maps onto its Salsa On1 and On2 equivalents.</p>
+    </div>
+
+    <div class="style-card move-card accent-rust">
+      <div class="move-card-head">
+        <span class="card-badge">Leader's Step</span>
+        <h3>Guapea <span class="move-card-subtitle">(Leader)</span></h3>
+      </div>
+
+      <p class="move-card-desc">
+        The basic in-place/rocking step leaders use between figures in Casino. Danced across counts
+        1, 2, 3, 5, 6, 7 — beat 4 isn't stepped on, but carries styling and weight transition rather
+        than a dead stop.
+      </p>
+
+      <div class="style-row">
+        <div class="label">🔄 On1 / On2 Equivalent</div>
+        <p>No direct one-to-one equivalent — distinct to Cuban Casino.</p>
+      </div>
+
+      <div class="footwork-diagram">
+        <h4 class="footwork-diagram-title">Footwork — Floor View</h4>
+
+        <!-- Counts 1-3: every column below shares the exact same viewBox
+             (0 0 170 200) and the exact same rx/ry on every footprint, so
+             they render at identical pixel size regardless of how many
+             columns share the row. -->
+        <div class="footwork-row">
+          <div class="footwork-col">
+            <h5 class="footwork-col-title">Count 1</h5>
+            <svg viewBox="0 0 170 200" role="img" aria-label="Count 1: left foot in place">
+              <rect x="1" y="1" width="168" height="198" rx="12" fill="var(--cream)" stroke="var(--border)"/>
+              <ellipse class="foot-coral faded" cx="100" cy="110" rx="14" ry="24"/>
+              <text class="foot-label-faded" x="100" y="76">(standing)</text>
+              <ellipse class="foot-teal" cx="55" cy="110" rx="14" ry="24"/>
+              <text class="foot-number" x="55" y="115">1</text>
+              <text class="foot-label" x="55" y="152">L in place</text>
+            </svg>
+          </div>
+
+          <div class="footwork-col">
+            <h5 class="footwork-col-title">Count 2</h5>
+            <svg viewBox="0 0 170 200" role="img" aria-label="Count 2: right foot steps to the side">
+              <rect x="1" y="1" width="168" height="198" rx="12" fill="var(--cream)" stroke="var(--border)"/>
+              <ellipse class="foot-teal faded" cx="40" cy="110" rx="14" ry="24"/>
+              <text class="foot-number faded" x="40" y="115">1</text>
+              <text class="foot-label-faded" x="40" y="76">(held)</text>
+              <ellipse class="foot-coral" cx="120" cy="110" rx="14" ry="24"/>
+              <text class="foot-number" x="120" y="115">2</text>
+              <text class="foot-label" x="120" y="152">R steps to side</text>
+            </svg>
+          </div>
+
+          <div class="footwork-col">
+            <h5 class="footwork-col-title">Count 3</h5>
+            <svg viewBox="0 0 170 200" role="img" aria-label="Count 3: left foot drags next to right foot">
+              <rect x="1" y="1" width="168" height="198" rx="12" fill="var(--cream)" stroke="var(--border)"/>
+              <ellipse class="foot-coral faded" cx="125" cy="110" rx="14" ry="24"/>
+              <text class="foot-number faded" x="125" y="115">2</text>
+              <text class="foot-label-faded" x="125" y="76">(held)</text>
+              <ellipse class="foot-teal" cx="90" cy="110" rx="14" ry="24"/>
+              <text class="foot-number" x="90" y="115">3</text>
+              <text class="foot-label" x="90" y="152">L drags next to R</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footwork-divider"></div>
+
+        <!-- Counts 5-7: same 170x200 viewBox and same rx/ry as the row
+             above, so footprint size stays identical across both rows. -->
+        <div class="footwork-row">
+          <div class="footwork-col">
+            <h5 class="footwork-col-title">Count 5</h5>
+            <svg viewBox="0 0 170 200" role="img" aria-label="Count 5: right foot crosses in front of the held left foot">
+              <rect x="1" y="1" width="168" height="198" rx="12" fill="var(--cream)" stroke="var(--border)"/>
+              <ellipse class="foot-teal faded" cx="120" cy="140" rx="14" ry="24"/>
+              <text class="foot-number faded" x="120" y="145">3</text>
+              <text class="foot-label-faded" x="120" y="106">(held)</text>
+              <ellipse class="foot-coral" cx="85" cy="95" rx="14" ry="24"/>
+              <text class="foot-number" x="85" y="100">5</text>
+              <text class="foot-label" x="55" y="135">R crosses front</text>
+            </svg>
+          </div>
+
+          <div class="footwork-col">
+            <h5 class="footwork-col-title">Count 6</h5>
+            <svg viewBox="0 0 170 200" role="img" aria-label="Count 6: left foot lands to the left side of the held right foot">
+              <rect x="1" y="1" width="168" height="198" rx="12" fill="var(--cream)" stroke="var(--border)"/>
+              <ellipse class="foot-coral faded" cx="120" cy="140" rx="14" ry="24"/>
+              <text class="foot-number faded" x="120" y="145">5</text>
+              <text class="foot-label-faded" x="120" y="106">(held)</text>
+              <ellipse class="foot-teal" cx="85" cy="95" rx="14" ry="24"/>
+              <text class="foot-number" x="85" y="100">6</text>
+              <text class="foot-label" x="55" y="135">L lands left of R</text>
+            </svg>
+          </div>
+
+          <div class="footwork-col">
+            <h5 class="footwork-col-title">Count 7</h5>
+            <svg viewBox="0 0 170 200" role="img" aria-label="Count 7: right foot steps to close next to the held left foot">
+              <rect x="1" y="1" width="168" height="198" rx="12" fill="var(--cream)" stroke="var(--border)"/>
+              <ellipse class="foot-teal faded" cx="55" cy="110" rx="14" ry="24"/>
+              <text class="foot-number faded" x="55" y="115">6</text>
+              <text class="foot-label-faded" x="55" y="76">(held)</text>
+              <ellipse class="foot-coral" cx="95" cy="110" rx="14" ry="24"/>
+              <text class="foot-number" x="95" y="115">7</text>
+              <text class="foot-label" x="95" y="152">R closes next to L</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footwork-legend">
+          <span><span class="legend-dot legend-teal"></span>Teal = left foot</span>
+          <span><span class="legend-dot legend-coral"></span>Coral = right foot</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="draft-note">✎ More basic moves (Enchufla, Dile Que No, and the follower's part of Guapea) coming soon.</span>
+  </section>
+
+  <!-- 5. STUDIOS & RESOURCES -->
+  <section id="studios" class="panel accent-olive">
+    <div class="panel-head">
+      <span class="eyebrow">Section 5</span>
+      <h2>Studios &amp; Resources</h2>
+      <p class="intro">Where to find Cuban salsa studios, congresses, and the instructors and creators worth following online.</p>
+    </div>
+
+    <div class="resource-subsection">
+      <h3 class="resource-subsection-title">🏠 Studios</h3>
+      <div class="resource-grid">
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Studio</span>
+          <h3>Fuákata</h3>
+          <p class="subtitle">📍 25 W 31st Street, Manhattan, NY (Adelante Studios, Floor 2)</p>
+          <div class="style-row">
+            <p>Founded in 2000, one of the only studios in the tri-state area specializing in
+            authentic Cuban Salsa "Casino," Son Cubano, and Rueda de Casino. Offers group classes,
+            private lessons, performance teams, social events, and legal travel opportunities to
+            Cuba.</p>
+          </div>
+          <a class="resource-link" href="https://linktr.ee/Fuakata" target="_blank" rel="noopener noreferrer">Linktree ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Studio</span>
+          <h3>Salsa Sabrosa</h3>
+          <p class="subtitle">📍 Manhattan, NY</p>
+          <div class="style-row">
+            <p>A community-focused Cuban salsa school offering group and private classes, weekly
+            socials, and a strong emphasis on building friendships alongside dance skills.</p>
+          </div>
+          <a class="resource-link" href="https://salsasabrosaschool.com/" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Studio</span>
+          <h3>Rueda Con Ritmo</h3>
+          <p class="subtitle">📍 San Francisco Bay Area, CA</p>
+          <div class="style-row">
+            <p>Founded in 2007, a Bay Area Cuban Salsa community offering multi-level classes,
+            socials, and Cuba dance trips, with an emphasis on partnering technique, musicality,
+            and style.</p>
+          </div>
+          <a class="resource-link" href="https://www.ruedaconritmo.com" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Studio</span>
+          <h3>El Flow</h3>
+          <p class="subtitle">📍 San Diego, CA</p>
+          <div class="style-row">
+            <p>A Latin dance studio teaching salsa and bachata through a musical and cultural lens,
+            led by founder Anacristina (AC).</p>
+          </div>
+          <a class="resource-link" href="https://www.elflowdance.com/" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Studio</span>
+          <h3>La Yuma</h3>
+          <p class="subtitle">📍 NYC</p>
+          <div class="style-row">
+            <p>Cuban dance studio/community in NYC, active on Instagram — check their page for
+            current class schedules and events.</p>
+          </div>
+          <a class="resource-link" href="https://www.instagram.com/layumacubandance/" target="_blank" rel="noopener noreferrer">View on Instagram ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Studio</span>
+          <h3>3 Plus 2</h3>
+          <p class="subtitle">📍 Miami, FL</p>
+          <div class="style-row">
+            <p>Cuban dance company teaching Cuban salsa, Son Cubano, Rueda de Casino and more,
+            with group and private classes.</p>
+          </div>
+          <a class="resource-link" href="https://www.3plus2cubandance.com/" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="resource-subsection">
+      <h3 class="resource-subsection-title">🎉 Dance Festivals</h3>
+      <div class="resource-grid">
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Festival</span>
+          <h3>San Francisco Salsa Rueda Festival (February)</h3>
+          <p class="subtitle">📍 Grand Hyatt San Francisco, CA</p>
+          <div class="style-row">
+            <p>The premier West Coast Salsa Rueda festival, presented by Salsa Vale Todo. Four days
+            of social dancing, live performances, workshops for all levels, a beginner bootcamp,
+            and late-night parties, featuring renowned Cuban dance instructors and musicians.</p>
+          </div>
+          <a class="resource-link" href="https://www.salsaruedafestival.com/" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Festival</span>
+          <h3>BailaNY (June)</h3>
+          <p class="subtitle">📍 New York City</p>
+          <div class="style-row">
+            <p>NYC's first dance festival rooted in Afro-Caribbean tradition, featuring over 80
+            hours of workshops across Salsa, Casino, Son, Rumba, Afro-Cuban, Bachata, Konpa, and
+            Kizomba, plus nightly live concerts and multi-room socials.</p>
+          </div>
+          <a class="resource-link" href="https://www.bailanewyork.com/" target="_blank" rel="noopener noreferrer">Visit Website ↗</a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="resource-subsection">
+      <h3 class="resource-subsection-title">🎧 Listen &amp; Watch</h3>
+      <div class="resource-grid">
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Podcast</span>
+          <h3>The Clave Chronicles</h3>
+          <p class="subtitle">Cuban Music History &amp; Context</p>
+          <div class="style-row">
+            <p>A podcast exploring the history and global influence of Cuban music, hosted by
+            ethnomusicologist Rebecca Bodenheimer. Expect deep-dive interviews with musicologists,
+            professors, and musicians on specific artists, genres, and moments in Cuban music
+            history. Great for listeners who want the musical and historical context behind the
+            songs you dance to, not just the dance side.</p>
+          </div>
+          <a class="resource-link" href="https://theclavechronicles.buzzsprout.com/" target="_blank" rel="noopener noreferrer">Listen ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">YouTube Channel</span>
+          <h3>Messina Dance</h3>
+          <p class="subtitle">Cuban Casino &amp; Folkloric Technique Breakdowns</p>
+          <div class="style-row">
+            <p>A channel covering Cuban Casino, Afro-Cuban Folkloric, Son Cubano, Kizomba, Semba,
+            and Bachata. Expect instructional playlists breaking down technique, footwork, and
+            partnerwork specifically for Cuban-style dance — a solid resource for building on the
+            basics found in this site's Basic Moves section.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/@MessinaDance/playlists" target="_blank" rel="noopener noreferrer">Watch ↗</a>
+        </div>
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">YouTube Channel</span>
+          <h3>La Suerte Dance School</h3>
+          <p class="subtitle">Salsa, Bachata &amp; Musicality Training (Manchester, UK)</p>
+          <div class="style-row">
+            <p>A Manchester (UK)-based dance school channel offering salsa and bachata classes
+            online, covering body isolation, body coordination, Cuban rumba, afro technique, and
+            musicality theory. Good for dancers wanting structured lesson-style content beyond
+            Cuban Casino specifically, including broader Latin dance technique and musicality
+            training.</p>
+          </div>
+          <a class="resource-link" href="https://www.youtube.com/@LaSuerteDanceSchool/playlists" target="_blank" rel="noopener noreferrer">Watch ↗</a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="resource-subsection">
+      <h3 class="resource-subsection-title">📖 Read</h3>
+      <div class="resource-grid">
+
+        <div class="style-card accent-olive">
+          <span class="card-badge">Book</span>
+          <h3>Cuba and Its Music: From the First Drums to the Mambo</h3>
+          <p class="subtitle">Ned Sublette — Deep Cuban Music History</p>
+          <div class="style-row">
+            <p>A sweeping, deeply researched history tracing Cuban music from its Spanish and
+            African roots all the way to the 1950s mambo era, written by musician and Qbadisc
+            Records co-founder Ned Sublette. The book spans prehistory through the 1950s mambo
+            craze, following the music's journey from Andalucía, the Congo, Dahomey, and
+            Yorubaland through Cuba to Mexico, Puerto Rico, New Orleans, New York, and Miami,
+            weaving in the history of slavery, Cuba's relationship to the U.S., and Afro-Cuban
+            religious traditions along the way. Dense but genuinely readable — a strong pick for
+            dancers who want the deep historical "why" behind the music, not just the steps.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MOVE NAMES -->
+  <section id="movenames" class="panel accent-terracotta">
+    <div class="panel-head">
+      <span class="eyebrow">Section 5</span>
+      <h2>Move Names</h2>
+      <p class="intro">A reference guide to named Cuban salsa moves — from Enchufla to Setenta and beyond.</p>
+    </div>
+    <div class="soon-card accent-terracotta">
+      <span class="soon-icon">📖</span>
+      <span class="soon-tag">Coming Soon</span>
+      <p>A searchable glossary of named moves, with descriptions and rueda call-outs, is on its way.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="dots"><span></span><span></span><span></span><span></span></div>
+  <div>Rueda Center — a knowledge base for Casino dance traditions.</div>
+
+  <details class="disclaimer">
+    <summary>About This Project / Disclaimer</summary>
+    <div class="disclaimer-content">
+      <h5>A Note on This Project</h5>
+      <p>
+        Rueda Center is an independent, non-commercial passion project created to share and
+        organize knowledge about Cuban Casino and Rueda dance traditions. It is maintained by a
+        dancer, not a professional historian, ethnomusicologist, or dance instructor — content
+        here reflects ongoing research and personal experience within the NYC Cuban salsa
+        community, and is offered in that spirit.
+      </p>
+      <p>
+        Every effort has been made to credit sources, musicians, studios, and content creators
+        accurately. That said, given the informal and richly varied oral traditions around Cuban
+        dance and music — where names, techniques, and histories can differ by teacher, region,
+        and era — some details here may be incomplete, simplified, or open to correction.
+      </p>
+      <p>
+        This site is not affiliated with any of the artists, studios, podcasts, or organizations
+        it references or links to, unless explicitly noted.
+      </p>
+      <p>
+        If you are a musician, dancer, instructor, studio owner, or content creator featured on
+        this site and would like to be credited differently, request a correction, or have
+        content removed, please reach out using the
+        <a href="#" id="disclaimer-contact-link">contact form</a> — I'll gladly and promptly
+        address it.
+      </p>
+    </div>
+  </details>
+</footer>
+
+<div id="term-panel-overlay" class="term-panel-overlay"></div>
+<aside id="term-panel" class="term-panel" aria-hidden="true">
+  <button type="button" id="term-panel-close" class="term-panel-close" aria-label="Close panel">&times;</button>
+  <div id="term-panel-body" class="term-panel-body"></div>
+</aside>
+
+<div id="location-card" class="location-card" hidden role="dialog" aria-label="Location details">
+  <button type="button" id="location-card-close" class="location-card-close" aria-label="Close">&times;</button>
+  <div id="location-card-body"></div>
+</div>
+
+<button type="button" id="feedback-toggle" class="feedback-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Send feedback">💬</button>
+
+<div id="feedback-panel" class="feedback-panel" role="dialog" aria-hidden="true" aria-label="Feedback form">
+  <div class="feedback-panel-head">
+    <h4>Send Feedback</h4>
+    <button type="button" id="feedback-close" class="term-panel-close" aria-label="Close feedback form">&times;</button>
+  </div>
+  <!-- The form still works with JavaScript disabled — Formspree handles
+       the plain POST itself in that case — but JS is used below to
+       submit via fetch() and show an inline confirmation instead of
+       navigating away. -->
+  <form id="feedback-form" action="https://formspree.io/f/xykqqjwb" method="POST" novalidate>
+    <div class="feedback-field">
+      <label for="fb-name">Name (optional)</label>
+      <input type="text" id="fb-name" name="name" autocomplete="name">
+    </div>
+    <div class="feedback-field">
+      <label for="fb-email">Email (optional)</label>
+      <input type="email" id="fb-email" name="email" autocomplete="email">
+    </div>
+    <div class="feedback-field">
+      <label for="fb-message">Message *</label>
+      <textarea id="fb-message" name="message" required></textarea>
+    </div>
+    <button type="submit" class="feedback-submit">Send</button>
+  </form>
+
+  <p id="feedback-status" class="feedback-status" role="status" hidden></p>
+</div>
+
+<script>
+  // Single source of truth for every timeline location, read by both the
+  // per-term side-panel mini map and the full Map View — no more separate/
+  // inconsistent map data. Miami and New York are included here (carried
+  // over from the already-live clickable terms in the 1970s entry) since
+  // pulling them back out would regress working functionality; flag if you
+  // want them held back until Santiago de Cuba / Havana are confirmed.
+  var timelineLocations = {
+    'Oriente province': {
+      lat: 20.0247, lng: -75.8219, zoom: 8,
+      eras: ['1920s–1930s — Son Cubano Takes Root']
+    },
+    'Santiago de Cuba': {
+      lat: 20.0247, lng: -75.8219, zoom: 12,
+      eras: ['1920s–1930s — Son Cubano Takes Root']
+    },
+    'Havana': {
+      lat: 23.1136, lng: -82.3666, zoom: 12,
+      eras: [
+        '1920s–1930s — Son Cubano Takes Root',
+        "1950s — Casino Is Born at Havana's Social Clubs",
+        '1950s–60s — Rueda de Casino and the Post-Revolution Shift'
+      ]
+    },
+    'Miami': {
+      lat: 25.7617, lng: -80.1918, zoom: 11,
+      eras: ['1970s — Miami and New York Reshape the Sound']
+    },
+    'New York': {
+      lat: 40.7128, lng: -74.0060, zoom: 11,
+      eras: ['1970s — Miami and New York Reshape the Sound']
+    }
+  };
+
+  // Chronological order the full Map View draws its connecting path in.
+  var TIMELINE_LOCATION_ORDER = ['Santiago de Cuba', 'Havana', 'Miami', 'New York'];
+
+  (function () {
+    var tabs = document.querySelectorAll('.tab');
+    var panels = document.querySelectorAll('.panel');
+
+    function activate(target, updateHash) {
+      tabs.forEach(function (t) {
+        var isActive = t.getAttribute('data-target') === target;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        p.classList.toggle('active', p.id === target);
+      });
+      if (updateHash) {
+        history.replaceState(null, '', '#' + target);
+      }
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        activate(tab.getAttribute('data-target'), true);
+      });
+    });
+
+    var initial = window.location.hash.replace('#', '');
+    var valid = Array.prototype.some.call(panels, function (p) { return p.id === initial; });
+    if (valid) activate(initial, false);
+
+    // Exposed so the search feature can jump to a section that isn't currently active.
+    window.__activateSection = activate;
+
+    // Scroll-spy: this site shows one section at a time (display:none for the
+    // rest), so only the already-active panel can ever intersect the
+    // viewport — there's no true multi-section scrolling to "spy" on. This
+    // still wires up IntersectionObserver for real: it keeps the nav tab in
+    // sync with whichever panel is actually rendered/visible, and if this
+    // site is ever restructured into one long scrolling page (all sections
+    // stacked instead of hidden), this same observer starts doing real
+    // cross-section scroll-spy with no changes needed.
+    if ('IntersectionObserver' in window) {
+      var sectionObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            activate(entry.target.id, false);
+          }
+        });
+      }, { threshold: 0.15 });
+
+      panels.forEach(function (p) { sectionObserver.observe(p); });
+    }
+  })();
+
+  (function () {
+    var panel = document.getElementById('term-panel');
+    var overlay = document.getElementById('term-panel-overlay');
+    var body = document.getElementById('term-panel-body');
+    var closeBtn = document.getElementById('term-panel-close');
+
+    function openPanel() {
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+      overlay.classList.add('visible');
+    }
+
+    function closePanel() {
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+      overlay.classList.remove('visible');
+    }
+
+    function escapeHtml(str) {
+      var div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Generic attribution renderer: any clickable term can declare where its
+    // info/photo came from via data-source-name + data-source-url, and it'll
+    // show up here as a small "Source: [name] ↗" link. Wikipedia sources are
+    // discovered dynamically from the API response instead (see
+    // openArtistPanel) rather than declared statically, since the API
+    // already tells us the exact article URL. Shared by both the artist
+    // side panel below and the location floating card.
+    function renderSourceLine(sourceName, sourceUrl) {
+      if (!sourceName || !sourceUrl) return '';
+      return '<p class="term-panel-source">Source: <a href="' + escapeHtml(sourceUrl) +
+        '" target="_blank" rel="noopener noreferrer">' + escapeHtml(sourceName) + ' ↗</a></p>';
+    }
+
+    // ---- Location floating card ----
+    // Locations no longer use the side panel — they get a small card that
+    // appears near the clicked word instead, like a tooltip/popover.
+    var locationCard = document.getElementById('location-card');
+    var locationCardBody = document.getElementById('location-card-body');
+    var locationCardCloseBtn = document.getElementById('location-card-close');
+    var locationCardMapInstance = null;
+
+    function destroyLocationCardMap() {
+      if (locationCardMapInstance) {
+        locationCardMapInstance.remove();
+        locationCardMapInstance = null;
+      }
+    }
+
+    function closeLocationCard() {
+      locationCard.hidden = true;
+      destroyLocationCardMap();
+    }
+
+    // Positions the card near the clicked term, flipping to whichever side
+    // keeps it fully on screen. Renders off-screen first (visibility:hidden)
+    // so real dimensions can be measured before committing to a position —
+    // avoids guessing the card's height from its content.
+    function positionLocationCard(term) {
+      var rect = term.getBoundingClientRect();
+      var margin = 12;
+      var gap = 8;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+
+      locationCard.style.visibility = 'hidden';
+      locationCard.style.left = '-9999px';
+      locationCard.style.top = '-9999px';
+      locationCard.hidden = false;
+
+      var cardWidth = locationCard.offsetWidth;
+      var cardHeight = locationCard.offsetHeight;
+
+      var left = rect.left;
+      if (left + cardWidth > vw - margin) {
+        left = rect.right - cardWidth;
+      }
+      left = Math.max(margin, Math.min(left, vw - cardWidth - margin));
+
+      var top = rect.bottom + gap;
+      if (top + cardHeight > vh - margin) {
+        top = rect.top - cardHeight - gap;
+      }
+      top = Math.max(margin, Math.min(top, vh - cardHeight - margin));
+
+      locationCard.style.left = left + 'px';
+      locationCard.style.top = top + 'px';
+      locationCard.style.visibility = 'visible';
+    }
+
+    function openLocationCard(term, name, declaredSourceName, declaredSourceUrl) {
+      var loc = timelineLocations[name];
+      destroyLocationCardMap();
+
+      if (!loc) {
+        locationCardBody.innerHTML = '<h4 class="location-card-title">' + escapeHtml(name) + '</h4><p>Map unavailable.</p>';
+        positionLocationCard(term);
+        return;
+      }
+
+      var sourceName = declaredSourceName || 'OpenStreetMap';
+      var sourceUrl = declaredSourceUrl ||
+        ('https://www.openstreetmap.org/?mlat=' + loc.lat + '&mlon=' + loc.lng +
+          '#map=' + (loc.zoom || 12) + '/' + loc.lat + '/' + loc.lng);
+
+      locationCardBody.innerHTML = '<h4 class="location-card-title">📍 ' + escapeHtml(name) + '</h4>' +
+        '<div id="location-card-map" class="term-map"></div>' +
+        renderSourceLine(sourceName, sourceUrl);
+
+      positionLocationCard(term);
+
+      // Card is visible with real layout dimensions by the time we get
+      // here, so Leaflet measures it correctly. Every call rebuilds
+      // locationCardBody.innerHTML from scratch, so any previous map
+      // instance is torn down above first rather than left orphaned on a
+      // detached container.
+      var mapEl = document.getElementById('location-card-map');
+      locationCardMapInstance = L.map(mapEl, { zoomControl: true, dragging: true })
+        .setView([loc.lat, loc.lng], loc.zoom || 12);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(locationCardMapInstance);
+
+      L.marker([loc.lat, loc.lng]).addTo(locationCardMapInstance);
+    }
+
+    locationCardCloseBtn.addEventListener('click', closeLocationCard);
+
+    document.addEventListener('click', function (e) {
+      if (locationCard.hidden) return;
+      if (locationCard.contains(e.target)) return;
+      // A click on another location term reopens the card at the new
+      // position (handled by triggerTerm below) rather than closing it —
+      // don't let this generic outside-click handler race that.
+      if (e.target.closest('.clickable-term[data-type="location"]')) return;
+      closeLocationCard();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !locationCard.hidden) closeLocationCard();
+    });
+
+    // Closes rather than tracks the word on scroll — the card is
+    // position:fixed, so it would otherwise drift away from the term it's
+    // anchored to.
+    window.addEventListener('scroll', function () {
+      if (!locationCard.hidden) closeLocationCard();
+    }, true);
+
+    function openArtistPanel(wikiTitle, displayName, declaredSourceName, declaredSourceUrl) {
+      body.innerHTML = '<h4>' + escapeHtml(displayName) + '</h4><p class="loading">Loading…</p>';
+      openPanel();
+
+      // A declared source (future non-Wikipedia sources: artist site, museum
+      // page, dance archive, etc.) always wins over the auto-discovered
+      // Wikipedia link below, since it's a deliberate override.
+      var fallbackWikiUrl = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(wikiTitle);
+
+      fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(wikiTitle))
+        .then(function (res) {
+          if (!res.ok) throw new Error('lookup failed');
+          return res.json();
+        })
+        .then(function (data) {
+          var thumbHtml = (data.thumbnail && data.thumbnail.source)
+            ? '<img src="' + data.thumbnail.source + '" alt="' + escapeHtml(displayName) + '">'
+            : '<p class="loading">Photo unavailable.</p>';
+          var firstPeriod = data.extract ? data.extract.indexOf('. ') : -1;
+          var sentence = data.extract
+            ? (firstPeriod > -1 ? data.extract.slice(0, firstPeriod + 1) : data.extract)
+            : 'No summary available.';
+          var articleUrl = (data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page)
+            ? data.content_urls.desktop.page
+            : fallbackWikiUrl;
+          var sourceHtml = declaredSourceName && declaredSourceUrl
+            ? renderSourceLine(declaredSourceName, declaredSourceUrl)
+            : renderSourceLine('Wikipedia', articleUrl);
+          body.innerHTML = '<h4>' + escapeHtml(displayName) + '</h4>' + thumbHtml + '<p>' + escapeHtml(sentence) + '</p>' + sourceHtml;
+        })
+        .catch(function () {
+          var sourceHtml = declaredSourceName && declaredSourceUrl
+            ? renderSourceLine(declaredSourceName, declaredSourceUrl)
+            : renderSourceLine('Wikipedia', fallbackWikiUrl);
+          body.innerHTML = '<h4>' + escapeHtml(displayName) + '</h4><p class="loading">Photo unavailable.</p>' + sourceHtml;
+        });
+    }
+
+    // Delegated on document (rather than bound per-span) because the search
+    // feature rebuilds panel innerHTML on every keystroke to apply/clear
+    // highlights — direct listeners on individual spans would be destroyed
+    // by that. tabindex/role live as static HTML attributes on the spans
+    // for the same reason.
+    function triggerTerm(term) {
+      var type = term.getAttribute('data-type');
+      var sourceName = term.getAttribute('data-source-name');
+      var sourceUrl = term.getAttribute('data-source-url');
+      if (type === 'location') {
+        openLocationCard(term, term.getAttribute('data-name'), sourceName, sourceUrl);
+      } else if (type === 'artist') {
+        openArtistPanel(term.getAttribute('data-wiki'), term.textContent.trim(), sourceName, sourceUrl);
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      var term = e.target.closest('.clickable-term');
+      if (term) triggerTerm(term);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var term = e.target.closest('.clickable-term');
+      if (term) {
+        e.preventDefault();
+        triggerTerm(term);
+      }
+    });
+
+    closeBtn.addEventListener('click', closePanel);
+    overlay.addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePanel();
+    });
+  })();
+
+  // ---------- Dark mode toggle ----------
+  // In-memory only, per spec: no localStorage, so it resets to light on refresh.
+  (function () {
+    var toggle = document.getElementById('theme-toggle');
+    var isDark = false;
+
+    function applyTheme() {
+      if (isDark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      toggle.textContent = isDark ? '☀️' : '🌙';
+      toggle.setAttribute('aria-pressed', String(isDark));
+      toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    toggle.addEventListener('click', function () {
+      isDark = !isDark;
+      applyTheme();
+    });
+  })();
+
+  // ---------- Search / filter ----------
+  (function () {
+    var input = document.getElementById('search-input');
+    var clearBtn = document.getElementById('search-clear');
+    var resultsBar = document.getElementById('search-results');
+    var panels = document.querySelectorAll('.panel');
+
+    // Cache pristine markup once so every keystroke can restore-then-rehighlight
+    // instead of compounding <mark> wrappers from the previous query.
+    var originalHTML = {};
+    panels.forEach(function (p) { originalHTML[p.id] = p.innerHTML; });
+
+    function clearHighlights() {
+      panels.forEach(function (p) {
+        if (p.innerHTML !== originalHTML[p.id]) p.innerHTML = originalHTML[p.id];
+      });
+    }
+
+    function highlightPanel(panel, query) {
+      var count = 0;
+      var walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          var tag = node.parentNode && node.parentNode.nodeName;
+          if (tag === 'SCRIPT' || tag === 'STYLE') return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || node.nodeValue.toLowerCase().indexOf(query) === -1) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      var nodes = [];
+      var n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach(function (node) {
+        var text = node.nodeValue;
+        var lower = text.toLowerCase();
+        var frag = document.createDocumentFragment();
+        var lastIndex = 0;
+        var idx = lower.indexOf(query);
+
+        while (idx !== -1) {
+          frag.appendChild(document.createTextNode(text.slice(lastIndex, idx)));
+          var mark = document.createElement('mark');
+          mark.className = 'search-highlight';
+          mark.textContent = text.slice(idx, idx + query.length);
+          frag.appendChild(mark);
+          count++;
+          lastIndex = idx + query.length;
+          idx = lower.indexOf(query, lastIndex);
+        }
+
+        frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+        node.parentNode.replaceChild(frag, node);
+      });
+
+      return count;
+    }
+
+    function sectionLabel(panel) {
+      var tab = document.querySelector('.tab[data-target="' + panel.id + '"]');
+      return tab ? tab.textContent : panel.id;
+    }
+
+    function runSearch(rawQuery) {
+      clearHighlights();
+      resultsBar.innerHTML = '';
+      resultsBar.hidden = true;
+      clearBtn.hidden = !rawQuery;
+
+      var query = rawQuery.trim().toLowerCase();
+      if (!query) return;
+
+      var activePanel = document.querySelector('.panel.active');
+      var offSectionMatches = [];
+
+      panels.forEach(function (panel) {
+        var count = highlightPanel(panel, query);
+        if (count > 0 && panel !== activePanel) {
+          offSectionMatches.push({ panel: panel, count: count });
+        }
+      });
+
+      if (offSectionMatches.length) {
+        offSectionMatches.forEach(function (m) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'search-chip';
+          chip.textContent = m.count + (m.count === 1 ? ' match in ' : ' matches in ') + sectionLabel(m.panel);
+          chip.addEventListener('click', function () {
+            if (window.__activateSection) window.__activateSection(m.panel.id, true);
+          });
+          resultsBar.appendChild(chip);
+        });
+        resultsBar.hidden = false;
+      }
+    }
+
+    input.addEventListener('input', function () {
+      runSearch(input.value);
+    });
+
+    clearBtn.addEventListener('click', function () {
+      input.value = '';
+      runSearch('');
+      input.focus();
+    });
+  })();
+
+  // ---------- Feedback widget ----------
+  // Submits to Formspree (see the form's action attribute in the HTML)
+  // via fetch() so the panel can show an inline confirmation instead of
+  // navigating away. If JS fails to load, the form still works as a
+  // plain POST — Formspree handles that case with its own hosted
+  // confirmation page.
+  (function () {
+    var toggle = document.getElementById('feedback-toggle');
+    var panel = document.getElementById('feedback-panel');
+    var closeBtn = document.getElementById('feedback-close');
+    var form = document.getElementById('feedback-form');
+    var statusEl = document.getElementById('feedback-status');
+    var submitBtn = form.querySelector('.feedback-submit');
+
+    function showStatus(message, kind) {
+      statusEl.textContent = message;
+      statusEl.className = 'feedback-status ' + kind;
+      statusEl.hidden = false;
+    }
+
+    function resetStatus() {
+      statusEl.hidden = true;
+      statusEl.textContent = '';
+      statusEl.className = 'feedback-status';
+    }
+
+    function openFeedback() {
+      // If the last visit ended in a successful submission, start fresh.
+      if (form.hidden) {
+        form.hidden = false;
+        form.reset();
+        resetStatus();
+      }
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeFeedback() {
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', function () {
+      if (panel.classList.contains('open')) {
+        closeFeedback();
+      } else {
+        openFeedback();
+      }
+    });
+
+    closeBtn.addEventListener('click', closeFeedback);
+
+    document.addEventListener('click', function (e) {
+      if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== toggle) {
+        closeFeedback();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel.classList.contains('open')) closeFeedback();
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var messageEl = document.getElementById('fb-message');
+      if (!messageEl.value.trim()) {
+        messageEl.focus();
+        return;
+      }
+
+      resetStatus();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(function (res) {
+          if (res.ok) {
+            form.hidden = true;
+            showStatus('✓ Thanks — your message has been sent!', 'success');
+            return;
+          }
+          return res.json().catch(function () { return null; }).then(function (data) {
+            var detail = data && data.errors && data.errors.length
+              ? data.errors.map(function (err) { return err.message; }).join(' ')
+              : 'Something went wrong. Please try again.';
+            showStatus(detail, 'error');
+          });
+        })
+        .catch(function () {
+          showStatus('Something went wrong. Please check your connection and try again.', 'error');
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send';
+        });
+    });
+  })();
+
+  // ---------- Clave rhythm visualizer ----------
+  (function () {
+    var widget = document.getElementById('clave-widget');
+    if (!widget) return;
+
+    var STEPS_PER_MEASURE = 16; // sixteenth-note resolution
+    var TOTAL_STEPS = STEPS_PER_MEASURE * 2; // full 2-measure clave cycle
+
+    var grid = document.getElementById('clave-grid');
+    var measureLabels = document.getElementById('clave-measure-labels');
+    var rumbaNote = document.getElementById('rumba-note');
+    var playBtn = document.getElementById('clave-play');
+    var bpmSlider = document.getElementById('bpm-slider');
+    var bpmValue = document.getElementById('bpm-value');
+    var claveTypeButtons = widget.querySelectorAll('.segmented-btn[data-clave]');
+    var orientationWrap = document.getElementById('orientation-toggle');
+    var orientationButtons = widget.querySelectorAll('.segmented-btn[data-orientation]');
+
+    var claveType = 'son';
+    var orientation = '3-2';
+    var bpm = parseInt(bpmSlider.value, 10);
+
+    // The grid is built at sixteenth-note resolution (32 boxes for the full
+    // 2-measure cycle) rather than the 8 boxes originally sketched, because
+    // clave hits fall on offbeats an 8-box/quarter-note grid can't represent,
+    // and the son-vs-rumba difference below is only a single sixteenth-note
+    // apart — too fine to show at coarser resolution.
+    var boxes = [];
+    for (var i = 0; i < TOTAL_STEPS; i++) {
+      var box = document.createElement('div');
+      box.className = 'clave-box';
+      if (i % 4 === 0) box.classList.add('beat-start');
+      if (i === STEPS_PER_MEASURE) box.classList.add('measure-divider');
+      grid.appendChild(box);
+      boxes.push(box);
+    }
+
+    // Son clave 3-side hits land on "1", the "& of 2", and "4" — sixteenth-note
+    // positions 1, 7, 13 of 16 per measure. Rumba/guaguancó clave commonly
+    // delays that middle hit by one sixteenth note (position 8 instead of 7).
+    // The 2-side (positions 5, 9 — beats 2 and 3) is treated as shared here.
+    // NEEDS CONFIRMATION: exact hit placement, especially for rumba/guaguancó,
+    // varies by regional style and source — this is a commonly documented
+    // starting point, not a definitive transcription.
+    function getPattern() {
+      var threeSideHits = claveType === 'rumba' ? [1, 8, 13] : [1, 7, 13];
+      var twoSideHits = [5, 9];
+
+      var threeSide = new Array(STEPS_PER_MEASURE).fill(false);
+      threeSideHits.forEach(function (s) { threeSide[s - 1] = true; });
+      var twoSide = new Array(STEPS_PER_MEASURE).fill(false);
+      twoSideHits.forEach(function (s) { twoSide[s - 1] = true; });
+
+      if (claveType === 'son' && orientation === '2-3') {
+        return twoSide.concat(threeSide);
+      }
+      return threeSide.concat(twoSide);
+    }
+
+    function renderGrid() {
+      var pattern = getPattern();
+      boxes.forEach(function (box, i) {
+        box.classList.toggle('hit', pattern[i]);
+      });
+
+      var firstIsThree = !(claveType === 'son' && orientation === '2-3');
+      measureLabels.querySelector('[data-role="three"]').style.order = firstIsThree ? '0' : '1';
+      measureLabels.querySelector('[data-role="two"]').style.order = firstIsThree ? '1' : '0';
+    }
+
+    function setClaveType(type) {
+      claveType = type;
+      claveTypeButtons.forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-clave') === type);
+      });
+      orientationWrap.hidden = type !== 'son';
+      rumbaNote.hidden = type !== 'rumba';
+      renderGrid();
+    }
+
+    function setOrientation(o) {
+      orientation = o;
+      orientationButtons.forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-orientation') === o);
+      });
+      renderGrid();
+    }
+
+    claveTypeButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () { setClaveType(btn.getAttribute('data-clave')); });
+    });
+    orientationButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () { setOrientation(btn.getAttribute('data-orientation')); });
+    });
+
+    renderGrid();
+
+    // ---- Web Audio engine: lookahead scheduler (à la Chris Wilson's classic
+    // "A Tale of Two Clocks" pattern) so audio timing stays sample-accurate
+    // even though the visual playhead only updates on animation frames. ----
+    var audioCtx = null;
+    var isPlaying = false;
+    var currentStep = 0;
+    var nextNoteTime = 0;
+    var lookahead = 25; // ms, how often the scheduler wakes up
+    var scheduleAheadTime = 0.12; // seconds, how far ahead notes get queued
+    var timerId = null;
+    var noteQueue = []; // {step, time} pairs waiting to be reflected visually
+    var rafId = null;
+    var lastPlayheadBox = null;
+
+    function stepDuration() {
+      return (60 / bpm) / 4; // seconds per sixteenth note at current BPM
+    }
+
+    function playClick(time) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(2600, time);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.9, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.07);
+    }
+
+    function scheduler() {
+      var pattern = getPattern();
+      while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
+        if (pattern[currentStep]) playClick(nextNoteTime);
+        noteQueue.push({ step: currentStep, time: nextNoteTime });
+        nextNoteTime += stepDuration();
+        currentStep = (currentStep + 1) % TOTAL_STEPS;
+      }
+      timerId = setTimeout(scheduler, lookahead);
+    }
+
+    function drawLoop() {
+      if (!isPlaying) return;
+      var now = audioCtx.currentTime;
+      while (noteQueue.length && noteQueue[0].time <= now) {
+        var note = noteQueue.shift();
+        if (lastPlayheadBox) lastPlayheadBox.classList.remove('playhead');
+        var box = boxes[note.step];
+        box.classList.add('playhead');
+        lastPlayheadBox = box;
+      }
+      rafId = requestAnimationFrame(drawLoop);
+    }
+
+    function play() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      isPlaying = true;
+      currentStep = 0;
+      nextNoteTime = audioCtx.currentTime + 0.05;
+      noteQueue = [];
+      playBtn.textContent = '⏸';
+      playBtn.classList.add('playing');
+      playBtn.setAttribute('aria-label', 'Pause clave pattern');
+      scheduler();
+      rafId = requestAnimationFrame(drawLoop);
+    }
+
+    function pause() {
+      isPlaying = false;
+      clearTimeout(timerId);
+      if (rafId) cancelAnimationFrame(rafId);
+      noteQueue = [];
+      if (lastPlayheadBox) {
+        lastPlayheadBox.classList.remove('playhead');
+        lastPlayheadBox = null;
+      }
+      playBtn.textContent = '▶';
+      playBtn.classList.remove('playing');
+      playBtn.setAttribute('aria-label', 'Play clave pattern');
+    }
+
+    playBtn.addEventListener('click', function () {
+      if (isPlaying) pause(); else play();
+    });
+
+    // BPM changes take effect on the next scheduled step — no restart needed.
+    bpmSlider.addEventListener('input', function () {
+      bpm = parseInt(bpmSlider.value, 10);
+      bpmValue.textContent = bpm + ' BPM';
+    });
+
+    // Stop playback if the visitor switches tabs away from The Music Behind the Dance,
+    // so the click track doesn't keep running silently in the background.
+    document.querySelectorAll('.tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        if (isPlaying && tab.getAttribute('data-target') !== 'structure') pause();
+      });
+    });
+  })();
+
+  // ---------- Evolution map view ----------
+  // Real Leaflet + OpenStreetMap tiles now, reading from the shared
+  // timelineLocations object declared at the top of this script — same
+  // data the per-term side panel uses, so there's one source of truth.
+  (function () {
+    var toggleBtn = document.getElementById('map-view-toggle');
+    var backBtn = document.getElementById('map-back-btn');
+    var timelineEl = document.getElementById('evolution-timeline');
+    var mapViewEl = document.getElementById('evolution-map-view');
+    if (!toggleBtn || !mapViewEl) return;
+
+    var mapContainer = document.getElementById('evolution-map-container');
+    var fullMapInstance = null;
+
+    function eraListHtml(eras) {
+      return '<ul class="map-popup-eras">' + eras.map(function (era) {
+        return '<li>' + era + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    function initFullMap() {
+      fullMapInstance = L.map(mapContainer, {
+        zoomControl: true,
+        dragging: true,
+        scrollWheelZoom: true
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(fullMapInstance);
+
+      var latlngs = [];
+
+      TIMELINE_LOCATION_ORDER.forEach(function (name) {
+        var loc = timelineLocations[name];
+        if (!loc) return;
+        L.marker([loc.lat, loc.lng]).addTo(fullMapInstance)
+          .bindPopup('<strong>' + name + '</strong>' + eraListHtml(loc.eras));
+        latlngs.push([loc.lat, loc.lng]);
+      });
+
+      // Illustrative chronological path only — NOT a geographically precise
+      // historical travel route.
+      if (latlngs.length > 1) {
+        L.polyline(latlngs, {
+          color: '#8C3A1E',
+          weight: 3,
+          dashArray: '8,6',
+          opacity: 0.85
+        }).addTo(fullMapInstance);
+      }
+
+      if (latlngs.length) {
+        fullMapInstance.fitBounds(latlngs, { padding: [40, 40] });
+      } else {
+        fullMapInstance.setView([25, -78], 4);
+      }
+    }
+
+    function showMapView() {
+      timelineEl.hidden = true;
+      mapViewEl.hidden = false;
+      toggleBtn.textContent = '📜 Back to Timeline';
+      toggleBtn.setAttribute('aria-pressed', 'true');
+      // fullMapInstance is always null here — showTimelineView() tears down
+      // any prior instance before this can run again — so mapViewEl.hidden
+      // is already false above and the container has real dimensions.
+      initFullMap();
+    }
+
+    function showTimelineView() {
+      mapViewEl.hidden = true;
+      timelineEl.hidden = false;
+      toggleBtn.textContent = '🗺️ Map View';
+      toggleBtn.setAttribute('aria-pressed', 'false');
+      // Leaflet requires .remove() before a container can be reused, rather
+      // than leaving a stale instance bound to it — avoids duplicate map
+      // initialization if toggled back and forth.
+      if (fullMapInstance) {
+        fullMapInstance.remove();
+        fullMapInstance = null;
+      }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (mapViewEl.hidden) showMapView(); else showTimelineView();
+    });
+
+    if (backBtn) backBtn.addEventListener('click', showTimelineView);
+  })();
+
+  // ---------- Disclaimer "contact form" link ----------
+  // Reuses the existing feedback widget rather than duplicating it — a
+  // real click on the feedback toggle button triggers its own open logic.
+  (function () {
+    var contactLink = document.getElementById('disclaimer-contact-link');
+    var feedbackToggle = document.getElementById('feedback-toggle');
+    if (!contactLink || !feedbackToggle) return;
+
+    contactLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      feedbackToggle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      feedbackToggle.click();
+    });
+  })();
+</script>
+
+</body>
+</html>
